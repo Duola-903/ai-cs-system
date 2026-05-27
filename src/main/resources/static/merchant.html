@@ -1,0 +1,319 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>潮流衣橱 - 商家客服</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; background: #f0f2f5; height: 100vh; display: flex; justify-content: center; align-items: center; }
+
+        .panel { width: 480px; height: 92vh; display: flex; flex-direction: column; background: #fff; border-radius: 16px; box-shadow: 0 4px 24px rgba(0,0,0,0.1); overflow: hidden; }
+        .panel-header { padding: 14px 20px; font-size: 16px; font-weight: 600; color: #fff; display: flex; align-items: center; justify-content: space-between; background: linear-gradient(135deg, #f5576c, #ff6f91); flex-shrink: 0; }
+
+        .page { display: none; flex: 1; flex-direction: column; overflow: hidden; }
+        .page.active { display: flex; }
+
+        /* 客服页 */
+        .topbar { display: flex; padding: 8px 12px; gap: 8px; border-bottom: 1px solid #f0f0f0; align-items: center; font-size: 13px; flex-shrink: 0; }
+        .topbar select { flex: 1; padding: 6px 10px; border-radius: 8px; border: 1px solid #d9d9d9; font-size: 13px; }
+        .topbar button { padding: 6px 12px; border-radius: 8px; font-size: 12px; cursor: pointer; border: 1px solid #d9d9d9; background: #fafafa; }
+        .toolbar { display: flex; padding: 6px 12px; gap: 8px; border-bottom: 1px solid #f0f0f0; flex-shrink: 0; }
+        .toolbar button { padding: 6px 12px; border-radius: 8px; font-size: 12px; cursor: pointer; border: 1px solid #d9d9d9; background: #fafafa; }
+        .btn-takeover { border-color: #ffa39e !important; color: #cf1322 !important; background: #fff1f0 !important; }
+        .btn-takeover:hover { background: #cf1322 !important; color: #fff !important; }
+        .btn-release { border-color: #87e8de !important; color: #006d75 !important; background: #e6fffb !important; }
+
+        .chat-main { display: flex; flex: 1; overflow: hidden; }
+        .chat-left { flex: 1; display: flex; flex-direction: column; overflow: hidden; }
+        .chat-right { width: 170px; border-left: 1px solid #f0f0f0; background: #fff; overflow-y: auto; flex-shrink: 0; }
+        .user-orders-title { font-size: 12px; font-weight: 600; color: #666; padding: 10px 10px 6px; border-bottom: 1px solid #f0f0f0; }
+        .user-order-item { padding: 8px 10px; border-bottom: 1px solid #f8f8f8; font-size: 12px; }
+        .user-order-item .uoi-name { font-weight: 500; color: #333; margin-bottom: 2px; }
+        .user-order-item .uoi-price { color: #f5576c; font-weight: 600; }
+        .user-order-item .uoi-info { color: #999; font-size: 11px; margin-top: 2px; }
+        .user-orders-empty { text-align: center; color: #ccc; padding: 20px 10px; font-size: 12px; }
+
+        .chat-box { flex: 1; overflow-y: auto; padding: 14px; display: flex; flex-direction: column; gap: 10px; background: #fafafa; }
+        .msg { max-width: 80%; padding: 10px 14px; border-radius: 12px; font-size: 14px; line-height: 1.6; word-break: break-word; }
+        .msg-label { font-size: 11px; margin-bottom: 2px; }
+        .msg-right { align-self: flex-end; background: #f5576c; color: #fff; border-bottom-right-radius: 4px; }
+        .msg-right .msg-label { color: rgba(255,255,255,0.75); }
+        .msg-left { align-self: flex-start; background: #fff; color: #333; border: 1px solid #e8e8e8; border-bottom-left-radius: 4px; }
+        .msg-left .msg-label { color: #999; }
+        .msg-ai { align-self: flex-start; background: #f6ffed; color: #333; border-left: 3px solid #52c41a; border-bottom-left-radius: 4px; }
+        .msg-ai .msg-label { color: #52c41a; }
+        .msg-system { align-self: center; background: #fffbe6; color: #ad6800; padding: 6px 12px; font-size: 12px; border-radius: 20px; border: 1px solid #ffe58f; }
+        .msg-intent { display: inline-block; font-size: 11px; background: rgba(82,196,26,0.15); color: #389e0d; padding: 1px 6px; border-radius: 8px; margin-left: 4px; }
+
+        .input-area { display: flex; padding: 10px 12px; border-top: 1px solid #eee; gap: 8px; background: #fff; flex-shrink: 0; }
+        .input-area input { flex: 1; padding: 10px 14px; border: 1px solid #d9d9d9; border-radius: 10px; font-size: 14px; outline: none; }
+        .input-area input:focus { border-color: #f5576c; }
+        .input-area button { padding: 10px 20px; border: none; border-radius: 10px; font-size: 14px; cursor: pointer; color: #fff; background: #f5576c; }
+
+        .status-badge { padding: 2px 8px; border-radius: 10px; font-size: 11px; font-weight: 600; }
+        .status-ai { background: rgba(255,255,255,0.2); color: #fff; }
+        .status-human { background: #fff1f0; color: #cf1322; }
+        .empty-hint { text-align: center; color: #bbb; padding: 40px 20px; font-size: 14px; }
+
+        .new-msg-banner { display: none; padding: 8px 14px; background: #fff1f0; color: #cf1322; font-size: 13px; text-align: center; border-bottom: 1px solid #ffa39e; cursor: pointer; flex-shrink: 0; }
+        .new-msg-banner.show { display: block; }
+
+        /* 订单页 */
+        .order-list { flex: 1; overflow-y: auto; padding: 12px; background: #fafafa; display: flex; flex-direction: column; gap: 10px; }
+        .order-card { background: #fff; border-radius: 12px; padding: 14px; border: 1px solid #f0f0f0; }
+        .order-card .o-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px; }
+        .order-card .o-no { font-size: 12px; color: #999; }
+        .order-card .o-status { font-size: 11px; font-weight: 600; padding: 2px 8px; border-radius: 8px; }
+        .s-pending { background: #fff7e6; color: #d48806; }
+        .s-shipped { background: #e6f7ff; color: #0958d9; }
+        .s-delivered { background: #f6ffed; color: #389e0d; }
+        .s-refunding { background: #fff1f0; color: #cf1322; }
+        .order-card .o-body { display: flex; justify-content: space-between; align-items: center; }
+        .order-card .o-name { font-size: 14px; font-weight: 500; }
+        .order-card .o-price { font-size: 15px; font-weight: 700; color: #f5576c; }
+        .order-card .o-info { font-size: 11px; color: #999; margin-top: 6px; }
+        .o-user { font-size: 11px; color: #667eea; background: #f0f0ff; padding: 1px 6px; border-radius: 6px; }
+        .o-paid { font-size: 11px; padding: 1px 6px; border-radius: 6px; }
+        .paid-yes { background: #f6ffed; color: #389e0d; }
+        .paid-no { background: #fff1f0; color: #cf1322; }
+
+        /* Tab */
+        .tab-bar { display: flex; border-top: 1px solid #e8e8e8; flex-shrink: 0; background: #fff; }
+        .tab-item { flex: 1; text-align: center; padding: 10px 0 8px; cursor: pointer; font-size: 12px; color: #999; position: relative; }
+        .tab-item .tab-icon { font-size: 20px; display: block; margin-bottom: 2px; }
+        .tab-item.active { color: #f5576c; }
+        .tab-badge { position: absolute; top: 6px; right: 30%; width: 8px; height: 8px; background: #ff4d4f; border-radius: 50%; display: none; animation: pulse 1s infinite; }
+        @keyframes pulse { 0%,100%{opacity:1;}50%{opacity:0.4;} }
+    </style>
+</head>
+<body>
+
+<div class="panel">
+    <div class="panel-header">
+        <span>🏪 潮流衣橱 · 商家客服</span>
+        <span id="statusBadge" class="status-badge status-ai">AI 自动回复</span>
+    </div>
+    <div id="newMsgBanner" class="new-msg-banner" onclick="this.classList.remove('show')">🔔 有新的用户消息！</div>
+
+    <!-- 客服页 -->
+    <div class="page active" id="pageChatPage">
+        <div class="topbar">
+            <select id="sessionSelect" onchange="onSessionChange()"></select>
+            <button onclick="loadSessions()">刷新</button>
+        </div>
+        <div class="toolbar">
+            <button class="btn-takeover" onclick="takeoverSession()">🔧 手动接管</button>
+            <button class="btn-release" onclick="releaseSession()">🤖 释放给AI</button>
+        </div>
+        <div class="chat-main">
+            <div class="chat-left">
+                <div class="chat-box" id="chatBox"><div class="empty-hint">选择一个会话开始</div></div>
+                <div class="input-area">
+                    <input id="msgInput" placeholder="输入回复内容..." onkeydown="if(event.key==='Enter')sendReply()">
+                    <button onclick="sendReply()">回复</button>
+                </div>
+            </div>
+            <div class="chat-right" id="userOrdersPanel">
+                <div class="user-orders-title">用户已购商品</div>
+                <div class="user-orders-empty">选择会话查看</div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 订单页 -->
+    <div class="page" id="pageOrders">
+        <div style="display:flex;padding:10px 12px;gap:8px;border-bottom:1px solid #f0f0f0;align-items:center;font-size:13px;flex-shrink:0;background:#fff">
+            <span>筛选用户：</span>
+            <input id="orderFilterUid" type="number" placeholder="输入用户ID" style="width:100px;padding:5px 8px;border:1px solid #d9d9d9;border-radius:6px;font-size:13px">
+            <button onclick="loadOrders()" style="padding:5px 12px;border-radius:6px;font-size:12px;cursor:pointer;border:1px solid #d9d9d9;background:#fafafa">查询</button>
+            <button onclick="document.getElementById('orderFilterUid').value='';loadOrders()" style="padding:5px 12px;border-radius:6px;font-size:12px;cursor:pointer;border:1px solid #d9d9d9;background:#fafafa">全部</button>
+        </div>
+        <div class="order-list" id="orderList"><div class="empty-hint">加载中...</div></div>
+    </div>
+
+    <!-- Tab -->
+    <div class="tab-bar">
+        <div class="tab-item active" onclick="switchTab('pageChatPage',this)">
+            <span class="tab-icon">💬</span>客服
+            <span class="tab-badge" id="chatBadge"></span>
+        </div>
+        <div class="tab-item" onclick="switchTab('pageOrders',this)"><span class="tab-icon">📦</span>订单<span class="tab-badge" id="orderBadge"></span></div>
+    </div>
+</div>
+
+<script>
+    const API = '', MERCHANT_ID = 2001, POLL = 3000;
+    let sid = null, mc = 0, smcMap = {}, unreadSet = new Set(), audioCtx = null;
+    let orderCount = 0; // 跟踪订单数量，检测新订单
+
+    function switchTab(id, el) {
+        document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+        document.getElementById(id).classList.add('active');
+        document.querySelectorAll('.tab-item').forEach(t => t.classList.remove('active'));
+        el.classList.add('active');
+        if (id === 'pageOrders') loadOrders();
+    }
+
+    function playSound() {
+        try { if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+        const o = audioCtx.createOscillator(), g = audioCtx.createGain(); o.connect(g); g.connect(audioCtx.destination);
+        o.frequency.setValueAtTime(880, audioCtx.currentTime); o.frequency.setValueAtTime(1047, audioCtx.currentTime + 0.1);
+        g.gain.setValueAtTime(0.3, audioCtx.currentTime); g.gain.exponentialRampToValueAtTime(0.01, audioCtx.currentTime + 0.3);
+        o.start(audioCtx.currentTime); o.stop(audioCtx.currentTime + 0.3); } catch (e) {}
+    }
+
+    // ---- 客服 ----
+    async function loadSessions() {
+        try {
+            const r = await fetch(API + '/api/merchant/session/list?merchantId=' + MERCHANT_ID);
+            const d = await r.json(); if (d.code !== 200 || !d.data) return;
+            const sel = document.getElementById('sessionSelect'), prev = sel.value; sel.innerHTML = '';
+            d.data.forEach(s => {
+                const o = document.createElement('option'); o.value = s.id;
+                const dn = s.userName || ('用户' + s.userId);
+                let label = (unreadSet.has(s.id) ? '🔴 ' : '') + dn + ' ' + (isHuman(s.status) ? '🔴人工' : '🟢AI');
+                o.textContent = label; o.dataset.status = s.status; o.dataset.userId = s.userId; sel.appendChild(o);
+            });
+            if (prev) sel.value = prev;
+        } catch (e) {}
+    }
+
+    async function onSessionChange() {
+        const sel = document.getElementById('sessionSelect'), opt = sel.options[sel.selectedIndex]; if (!opt) return;
+        sid = parseInt(opt.value); updateStatus(opt.dataset.status); unreadSet.delete(sid); loadSessions();
+        const msgs = await hist(sid); mc = msgs.length; smcMap[sid] = mc; renderChat(msgs);
+        const curUserId = opt.dataset.userId;
+        if (curUserId) loadUserOrders(curUserId);
+    }
+
+    async function loadUserOrders(uid) {
+        const panel = document.getElementById('userOrdersPanel');
+        panel.innerHTML = '<div class="user-orders-title">用户已购商品</div>';
+        try {
+            const r = await fetch(API + '/api/order/user?userId=' + uid);
+            const d = await r.json();
+            if (d.code === 200 && d.data && d.data.length) {
+                const payMap = { WECHAT: '微信', ALIPAY: '支付宝', NONE: '未支付' };
+                d.data.forEach(o => {
+                    const div = document.createElement('div'); div.className = 'user-order-item';
+                    div.innerHTML = '<div class="uoi-name">' + esc(o.productName) + ' ×' + o.quantity + '</div>' +
+                        '<div class="uoi-price">¥' + o.price + '</div>' +
+                        '<div class="uoi-info">' + (o.paid ? '已付款' : '未付款') + (o.payMethod ? ' · ' + (payMap[o.payMethod] || o.payMethod) : '') + '</div>';
+                    panel.appendChild(div);
+                });
+            } else { panel.innerHTML += '<div class="user-orders-empty">暂无订单</div>'; }
+        } catch (e) { panel.innerHTML += '<div class="user-orders-empty">加载失败</div>'; }
+    }
+
+    async function takeoverSession() {
+        if (!sid) return;
+        try { const r = await fetch(API + '/api/merchant/session/takeover', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ sessionId: sid }) });
+        const d = await r.json(); if (d.code === 200) { sysMsg('已接管此会话'); updateStatus(1); loadSessions(); } else sysMsg('失败: ' + d.message); } catch (e) { sysMsg('请求失败'); }
+    }
+
+    async function releaseSession() {
+        if (!sid) return;
+        try { const r = await fetch(API + '/api/merchant/session/release', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ sessionId: sid }) });
+        const d = await r.json(); if (d.code === 200) { sysMsg('已释放，恢复AI'); updateStatus(0); loadSessions(); } else sysMsg('失败: ' + d.message); } catch (e) { sysMsg('请求失败'); }
+    }
+
+    async function sendReply() {
+        const inp = document.getElementById('msgInput'), c = inp.value.trim(); if (!c || !sid) return; inp.value = '';
+        try { const r = await fetch(API + '/api/merchant/chat/reply', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ sessionId: sid, content: c }) });
+        const d = await r.json(); if (d.code === 200) { bubble('MERCHANT', c); mc++; smcMap[sid] = mc; } else sysMsg('失败: ' + d.message); } catch (e) { sysMsg('请求失败'); }
+    }
+
+    async function hist(id) { try { const r = await fetch(API + '/api/user/chat/history?sessionId=' + id); const d = await r.json(); if (d.code === 200 && d.data) return d.data; } catch (e) {} return []; }
+    function renderChat(msgs) { document.getElementById('chatBox').innerHTML = ''; if (!msgs.length) { sysMsg('暂无消息'); return; } msgs.forEach(m => bubble(m.senderType, m.content, m.intentTag)); }
+
+    // 轮询
+    setInterval(async () => {
+        try {
+            const r = await fetch(API + '/api/merchant/session/list?merchantId=' + MERCHANT_ID);
+            const d = await r.json(); if (d.code !== 200 || !d.data) return;
+            let notify = false;
+            for (const s of d.data) {
+                const msgs = await hist(s.id); const cnt = msgs.length; const prev = smcMap[s.id] || 0;
+                if (cnt > prev) {
+                    const nw = msgs.slice(prev);
+                    const hasUserMsg = nw.some(m => m.senderType === 'USER');
+                    if (hasUserMsg) { notify = true; if (s.id !== sid) unreadSet.add(s.id); }
+                    smcMap[s.id] = cnt;
+                    if (s.id === sid && cnt > mc) { mc = cnt; renderChat(msgs); }
+                }
+            }
+            if (notify) { playSound(); if (unreadSet.size) { document.getElementById('newMsgBanner').classList.add('show'); document.getElementById('chatBadge').style.display = 'block'; } }
+            if (!unreadSet.size) document.getElementById('chatBadge').style.display = 'none';
+            loadSessions();
+            // 无选中会话时自动选中第一个
+            if (!sid && d.data.length) {
+                const sel = document.getElementById('sessionSelect');
+                if (sel.options.length) { sel.selectedIndex = 0; onSessionChange(); }
+            }
+            // 轮询订单数，检测新下单
+            try {
+                const or = await fetch(API + '/api/order/merchant?merchantId=' + MERCHANT_ID);
+                const od = await or.json();
+                if (od.code === 200 && od.data) {
+                    const newCnt = od.data.length;
+                    if (newCnt > orderCount) {
+                        orderCount = newCnt;
+                        // 商家不在订单页时在Tab上显示红点+声音
+                        if (!document.getElementById('pageOrders').classList.contains('active')) {
+                            playSound();
+                            document.getElementById('orderBadge').style.display = 'inline-block';
+                        }
+                        loadOrders();
+                    }
+                }
+            } catch (e) {}
+        } catch (e) {}
+    }, POLL);
+
+    function bubble(st, c, it) {
+        const box = document.getElementById('chatBox'), h = box.querySelector('.empty-hint'); if (h) h.remove();
+        const div = document.createElement('div');
+        if (st === 'AI') { div.className = 'msg msg-ai'; let html = '<div class="msg-label">🤖 AI 助手'; if (it) { const m = { LOGISTICS: '📦物流', GUIDE: '🛍️导购', CHITCHAT: '💬闲聊' }; html += '<span class="msg-intent">' + (m[it] || it) + '</span>'; } html += '</div>' + esc(c); div.innerHTML = html; }
+        else if (st === 'MERCHANT') { div.className = 'msg msg-right'; div.innerHTML = '<div class="msg-label">我</div>' + esc(c); }
+        else { div.className = 'msg msg-left'; div.innerHTML = '<div class="msg-label">👤 用户</div>' + esc(c); }
+        box.appendChild(div); box.scrollTop = box.scrollHeight;
+    }
+    function sysMsg(t) { const box = document.getElementById('chatBox'), h = box.querySelector('.empty-hint'); if (h) h.remove(); const div = document.createElement('div'); div.className = 'msg msg-system'; div.textContent = t; box.appendChild(div); box.scrollTop = box.scrollHeight; }
+    function esc(t) { const d = document.createElement('div'); d.textContent = t; return d.innerHTML; }
+    function isHuman(s) { return s == 1 || s === 'HUMAN_TAKEOVER'; }
+    function updateStatus(s) { const b = document.getElementById('statusBadge'), h = isHuman(s); b.textContent = h ? '人工接管中' : 'AI 自动回复'; b.className = 'status-badge ' + (h ? 'status-human' : 'status-ai'); }
+
+    // ---- 订单页 ----
+    async function loadOrders() {
+        const list = document.getElementById('orderList');
+        const filterUid = document.getElementById('orderFilterUid')?.value?.trim();
+        try {
+            const r = await fetch(API + '/api/order/merchant?merchantId=' + MERCHANT_ID);
+            const d = await r.json();
+            if (d.code === 200 && d.data && d.data.length) {
+                orderCount = d.data.length; // 跟踪总数
+                const orders = filterUid ? d.data.filter(o => o.userId == filterUid) : d.data;
+                list.innerHTML = '';
+                if (!orders.length) { list.innerHTML = '<div class="empty-hint">暂无订单' + (filterUid ? '（用户 ' + filterUid : '') + '</div>'; return; }
+                orders.forEach(o => {
+                    const sm = { PENDING: ['待发货', 's-pending'], SHIPPED: ['已发货', 's-shipped'], DELIVERED: ['已签收', 's-delivered'], REFUNDING: ['退款中', 's-refunding'] };
+                    const [st, sc] = sm[o.status] || [o.status, ''];
+                    const payMap = { WECHAT: '微信支付', ALIPAY: '支付宝', NONE: '暂不支付' };
+                    const card = document.createElement('div'); card.className = 'order-card';
+                    card.innerHTML =
+                        '<div class="o-head"><span class="o-no">' + o.orderNo + '</span><span class="o-status ' + sc + '">' + st + '</span></div>' +
+                        '<div class="o-body"><span class="o-name">' + esc(o.productName) + ' ×' + o.quantity + '</span><span class="o-price">¥' + o.price + '</span></div>' +
+                        '<div class="o-info"><span class="o-user">' + (o.userName || '用户' + o.userId) + '</span> <span class="o-paid ' + (o.paid ? 'paid-yes' : 'paid-no') + '">' + (o.paid ? '已付款' : '未付款') + '</span>' +
+                        (o.payMethod ? ' ' + (payMap[o.payMethod] || o.payMethod) : '') +
+                        (o.trackingNumber ? '　' + o.shippingCompany + ' ' + o.trackingNumber : '') + '</div>';
+                    list.appendChild(card);
+                });
+            } else { list.innerHTML = '<div class="empty-hint">暂无订单</div>'; }
+        } catch (e) { list.innerHTML = '<div class="empty-hint">加载失败</div>'; }
+    }
+
+    loadSessions();
+</script>
+</body>
+</html>

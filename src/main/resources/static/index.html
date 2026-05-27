@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>潮流衣橱 - AI 智能客服系统</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); height: 100vh; display: flex; justify-content: center; align-items: center; }
+        .container { text-align: center; }
+        h1 { color: #fff; font-size: 28px; margin-bottom: 8px; }
+        p { color: rgba(255,255,255,0.8); font-size: 15px; margin-bottom: 36px; }
+
+        .mode-title { color: rgba(255,255,255,0.6); font-size: 12px; text-transform: uppercase; letter-spacing: 2px; margin-bottom: 12px; }
+        .section { margin-bottom: 32px; }
+        .cards { display: flex; gap: 20px; justify-content: center; }
+        .card { width: 220px; padding: 32px 24px; background: #fff; border-radius: 16px; box-shadow: 0 8px 32px rgba(0,0,0,0.15); cursor: pointer; transition: transform 0.2s, box-shadow 0.2s; text-decoration: none; color: #333; }
+        .card:hover { transform: translateY(-4px); box-shadow: 0 12px 40px rgba(0,0,0,0.25); }
+        .card .icon { font-size: 40px; margin-bottom: 12px; }
+        .card .title { font-size: 16px; font-weight: 600; margin-bottom: 6px; }
+        .card .desc { font-size: 12px; color: #999; line-height: 1.5; }
+        .card-user .title { color: #667eea; }
+        .card-merchant .title { color: #f5576c; }
+        .divider { width: 60px; height: 1px; background: rgba(255,255,255,0.3); margin: 0 auto 32px; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>潮流衣橱 · AI 智能客服系统</h1>
+        <p>多智能体驱动 · 物流查询 / 商品导购 / 智能闲聊 · 一键人工接管</p>
+
+        <div class="section">
+            <div class="mode-title">📱 App 端（移动端视图）</div>
+            <div class="cards">
+                <a class="card card-user" href="/user.html">
+                    <div class="icon">👤</div>
+                    <div class="title">用户端</div>
+                    <div class="desc">模拟顾客提问<br>AI 自动回复</div>
+                </a>
+                <a class="card card-merchant" href="/merchant.html">
+                    <div class="icon">🏪</div>
+                    <div class="title">商家端</div>
+                    <div class="desc">管理客服会话<br>接管 / 人工回复</div>
+                </a>
+            </div>
+        </div>
+
+        <div class="divider"></div>
+
+        <div class="section">
+            <div class="mode-title">🖥️ 网页端（桌面端视图）</div>
+            <div class="cards">
+                <a class="card card-user" href="/user-web.html">
+                    <div class="icon">👤</div>
+                    <div class="title">用户端</div>
+                    <div class="desc">宽屏聊天界面<br>完整对话体验</div>
+                </a>
+                <a class="card card-merchant" href="/merchant-web.html">
+                    <div class="icon">🏪</div>
+                    <div class="title">商家端</div>
+                    <div class="desc">会话列表 + 聊天<br>专业客服工作台</div>
+                </a>
+            </div>
+        </div>
+    </div>
+</body>
+</html>

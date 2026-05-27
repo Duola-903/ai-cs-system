@@ -1,0 +1,420 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>潮流衣橱 - 在线客服</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; background: #f0f2f5; height: 100vh; display: flex; justify-content: center; align-items: center; }
+
+        .panel { width: 480px; height: 92vh; display: flex; flex-direction: column; background: #fff; border-radius: 16px; box-shadow: 0 4px 24px rgba(0,0,0,0.1); overflow: hidden; position: relative; }
+        .panel-header { padding: 14px 20px; font-size: 16px; font-weight: 600; color: #fff; display: flex; align-items: center; justify-content: space-between; background: linear-gradient(135deg, #667eea, #764ba2); flex-shrink: 0; }
+        .panel-header .uid { font-size: 11px; background: rgba(255,255,255,0.2); padding: 2px 8px; border-radius: 8px; cursor: pointer; }
+
+        /* 页面容器 */
+        .page { display: none; flex: 1; flex-direction: column; overflow: hidden; }
+        .page.active { display: flex; }
+
+        /* ========== 客服页 ========== */
+        .topbar { display: flex; padding: 8px 12px; gap: 8px; border-bottom: 1px solid #f0f0f0; align-items: center; font-size: 13px; flex-shrink: 0; }
+        .topbar select { flex: 1; padding: 6px 10px; border-radius: 8px; border: 1px solid #d9d9d9; font-size: 13px; }
+        .topbar button { padding: 6px 12px; border-radius: 8px; font-size: 12px; cursor: pointer; border: 1px solid #d9d9d9; background: #fafafa; }
+
+        .chat-box { flex: 1; overflow-y: auto; padding: 14px; display: flex; flex-direction: column; gap: 10px; background: #fafafa; }
+        .msg { max-width: 80%; padding: 10px 14px; border-radius: 12px; font-size: 14px; line-height: 1.6; word-break: break-word; }
+        .msg-label { font-size: 11px; margin-bottom: 2px; }
+        .msg-right { align-self: flex-end; background: #667eea; color: #fff; border-bottom-right-radius: 4px; }
+        .msg-right .msg-label { color: rgba(255,255,255,0.75); }
+        .msg-left { align-self: flex-start; background: #fff; color: #333; border: 1px solid #e8e8e8; border-bottom-left-radius: 4px; }
+        .msg-left .msg-label { color: #999; }
+        .msg-ai { align-self: flex-start; background: #f6ffed; color: #333; border-left: 3px solid #52c41a; border-bottom-left-radius: 4px; }
+        .msg-ai .msg-label { color: #52c41a; }
+        .msg-system { align-self: center; background: #fffbe6; color: #ad6800; padding: 6px 12px; font-size: 12px; border-radius: 20px; border: 1px solid #ffe58f; }
+        .msg-intent { display: inline-block; font-size: 11px; background: rgba(82,196,26,0.15); color: #389e0d; padding: 1px 6px; border-radius: 8px; margin-left: 4px; }
+        .loading { display: inline-block; width: 14px; height: 14px; border: 2px solid #ccc; border-top-color: #52c41a; border-radius: 50%; animation: spin 0.6s linear infinite; margin-left: 6px; vertical-align: middle; }
+        @keyframes spin { to { transform: rotate(360deg); } }
+        .status-badge { padding: 2px 8px; border-radius: 10px; font-size: 11px; font-weight: 600; }
+        .status-ai { background: rgba(255,255,255,0.2); color: #fff; }
+        .status-human { background: #fff1f0; color: #cf1322; }
+
+        .input-area { display: flex; padding: 10px 12px; border-top: 1px solid #eee; gap: 8px; background: #fff; flex-shrink: 0; }
+        .input-area input { flex: 1; padding: 10px 14px; border: 1px solid #d9d9d9; border-radius: 10px; font-size: 14px; outline: none; }
+        .input-area input:focus { border-color: #667eea; }
+        .input-area button { padding: 10px 20px; border: none; border-radius: 10px; font-size: 14px; cursor: pointer; color: #fff; background: #667eea; }
+        .input-area button:disabled { opacity: 0.5; }
+
+        /* ========== 商城页 ========== */
+        .product-list { flex: 1; overflow-y: auto; padding: 12px; display: grid; grid-template-columns: 1fr 1fr; gap: 10px; background: #fafafa; }
+        .product-card { background: #fff; border-radius: 12px; padding: 14px; border: 1px solid #f0f0f0; display: flex; flex-direction: column; }
+        .product-card .p-name { font-size: 14px; font-weight: 600; color: #333; margin-bottom: 4px; }
+        .product-card .p-cat { font-size: 11px; color: #999; margin-bottom: 6px; }
+        .product-card .p-desc { font-size: 12px; color: #666; line-height: 1.4; flex: 1; margin-bottom: 8px; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+        .product-card .p-bottom { display: flex; justify-content: space-between; align-items: center; }
+        .product-card .p-price { font-size: 16px; font-weight: 700; color: #f5576c; }
+        .product-card .p-price::before { content: '¥'; font-size: 12px; }
+        .product-card .p-stock { font-size: 11px; color: #bbb; }
+        .product-card .p-buy { margin-top: 8px; padding: 7px 0; border: none; border-radius: 8px; font-size: 13px; cursor: pointer; color: #fff; background: linear-gradient(135deg, #667eea, #764ba2); width: 100%; }
+        .product-card .p-buy:hover { opacity: 0.85; }
+
+        /* ========== 订单页 ========== */
+        .order-list { flex: 1; overflow-y: auto; padding: 12px; background: #fafafa; display: flex; flex-direction: column; gap: 10px; }
+        .order-card { background: #fff; border-radius: 12px; padding: 14px; border: 1px solid #f0f0f0; }
+        .order-card .o-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; }
+        .order-card .o-no { font-size: 12px; color: #999; }
+        .order-card .o-status { font-size: 12px; font-weight: 600; padding: 2px 8px; border-radius: 8px; }
+        .s-pending { background: #fff7e6; color: #d48806; }
+        .s-shipped { background: #e6f7ff; color: #0958d9; }
+        .s-delivered { background: #f6ffed; color: #389e0d; }
+        .s-refunding { background: #fff1f0; color: #cf1322; }
+        .order-card .o-body { display: flex; justify-content: space-between; align-items: center; }
+        .order-card .o-name { font-size: 14px; font-weight: 500; }
+        .order-card .o-price { font-size: 15px; font-weight: 700; color: #f5576c; }
+        .order-card .o-info { font-size: 11px; color: #999; margin-top: 6px; }
+        .order-card .o-paid { font-size: 11px; padding: 1px 6px; border-radius: 6px; }
+        .paid-yes { background: #f6ffed; color: #389e0d; }
+        .paid-no { background: #fff1f0; color: #cf1322; }
+
+        .empty-hint { text-align: center; color: #bbb; padding: 40px 20px; font-size: 14px; }
+
+        /* ========== 底部 Tab ========== */
+        .tab-bar { display: flex; border-top: 1px solid #e8e8e8; flex-shrink: 0; background: #fff; }
+        .tab-item { flex: 1; text-align: center; padding: 10px 0 8px; cursor: pointer; font-size: 12px; color: #999; transition: color 0.2s; }
+        .tab-item .tab-icon { font-size: 20px; display: block; margin-bottom: 2px; }
+        .tab-item.active { color: #667eea; }
+
+        /* 弹窗 */
+        .modal-mask { display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.4); z-index: 100; justify-content: center; align-items: center; }
+        .modal-mask.show { display: flex; }
+        .modal { background: #fff; border-radius: 16px; padding: 24px; width: 360px; }
+        .modal h3 { font-size: 16px; margin-bottom: 16px; }
+        .modal .m-row { display: flex; justify-content: space-between; margin-bottom: 10px; font-size: 14px; }
+        .modal .m-actions { display: flex; gap: 10px; margin-top: 16px; }
+        .modal .m-actions button { flex: 1; padding: 10px; border-radius: 10px; font-size: 14px; cursor: pointer; border: none; }
+        .modal .btn-cancel { background: #f5f5f5; color: #666; }
+        .modal .btn-confirm { background: #667eea; color: #fff; }
+
+        /* ========== 登录页 ========== */
+        .login-mask { position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: linear-gradient(135deg, #667eea, #764ba2); z-index: 200; display: flex; justify-content: center; align-items: center; }
+        .login-mask.hide { display: none; }
+        .login-box { background: #fff; border-radius: 16px; padding: 32px 28px; width: 360px; box-shadow: 0 8px 32px rgba(0,0,0,0.2); }
+        .login-box h2 { text-align: center; margin-bottom: 6px; font-size: 22px; color: #333; }
+        .login-box .sub { text-align: center; color: #999; font-size: 13px; margin-bottom: 24px; }
+        .login-box input { width: 100%; padding: 12px 14px; border: 1px solid #d9d9d9; border-radius: 10px; font-size: 14px; margin-bottom: 12px; outline: none; box-sizing: border-box; }
+        .login-box input:focus { border-color: #667eea; }
+        .login-box .btn-primary { width: 100%; padding: 12px; border: none; border-radius: 10px; font-size: 15px; cursor: pointer; color: #fff; background: linear-gradient(135deg, #667eea, #764ba2); margin-bottom: 8px; }
+        .login-box .btn-secondary { width: 100%; padding: 12px; border: 1px solid #d9d9d9; border-radius: 10px; font-size: 15px; cursor: pointer; color: #666; background: #fafafa; }
+        .login-box .err-msg { color: #cf1322; font-size: 13px; text-align: center; margin-bottom: 10px; min-height: 18px; }
+
+        /* ========== 支付弹窗 ========== */
+        .pay-btn { flex: 1; padding: 10px; border-radius: 10px; font-size: 14px; cursor: pointer; border: 2px solid #d9d9d9; background: #fff; text-align: center; transition: all 0.2s; }
+        .pay-btn:hover { border-color: #667eea; }
+        .pay-btn.selected { border-color: #667eea; background: #f0f0ff; }
+        .pay-btn .pay-icon { font-size: 24px; display: block; margin-bottom: 4px; }
+    </style>
+</head>
+<body>
+
+<!-- 登录页 -->
+<div class="login-mask" id="loginMask">
+    <div class="login-box" id="loginBox">
+        <h2>潮流衣橱</h2>
+        <div class="sub">AI 智能客服 · 请登录后使用</div>
+        <div class="err-msg" id="loginErr"></div>
+        <input id="loginUser" placeholder="用户名" autocomplete="off">
+        <input id="loginPwd" type="password" placeholder="密码" autocomplete="off">
+        <button class="btn-primary" onclick="doLogin()">登 录</button>
+        <button class="btn-secondary" onclick="showRegister()">没有账号？注 册</button>
+    </div>
+    <div class="login-box" id="registerBox" style="display:none">
+        <h2>注册账号</h2>
+        <div class="sub">创建您的潮流衣橱账号</div>
+        <div class="err-msg" id="regErr"></div>
+        <input id="regUser" placeholder="用户名" autocomplete="off">
+        <input id="regPwd" type="password" placeholder="密码" autocomplete="off">
+        <input id="regPwd2" type="password" placeholder="确认密码" autocomplete="off">
+        <button class="btn-primary" onclick="doRegister()">注 册</button>
+        <button class="btn-secondary" onclick="showLogin()">已有账号？去登录</button>
+    </div>
+</div>
+
+<div class="panel">
+    <div class="panel-header">
+        <span>👤 潮流衣橱</span>
+        <span class="uid" id="uidLabel" onclick="changeUserId()">用户 1001</span>
+    </div>
+
+    <!-- 客服页 -->
+    <div class="page active" id="pageChatPage">
+        <div class="topbar" style="display:none"></div>
+        <div class="chat-box" id="chatBox"><div class="empty-hint">选择会话或创建新会话</div></div>
+        <div class="input-area">
+            <input id="msgInput" placeholder="请输入您的问题..." onkeydown="if(event.key==='Enter')sendMsg()">
+            <button id="sendBtn" onclick="sendMsg()">发送</button>
+        </div>
+    </div>
+
+    <!-- 商城页 -->
+    <div class="page" id="pageShop">
+        <div class="product-list" id="productList"><div class="empty-hint">加载中...</div></div>
+    </div>
+
+    <!-- 订单页 -->
+    <div class="page" id="pageOrders">
+        <div class="order-list" id="orderList"><div class="empty-hint">暂无订单</div></div>
+    </div>
+
+    <!-- 底部 Tab -->
+    <div class="tab-bar">
+        <div class="tab-item active" onclick="switchTab('pageChatPage', this)"><span class="tab-icon">💬</span>客服</div>
+        <div class="tab-item" onclick="switchTab('pageShop', this)"><span class="tab-icon">🛍️</span>商城</div>
+        <div class="tab-item" onclick="switchTab('pageOrders', this)"><span class="tab-icon">📦</span>订单</div>
+    </div>
+</div>
+
+<!-- 下单确认弹窗 -->
+<div class="modal-mask" id="orderModal">
+    <div class="modal">
+        <h3>确认下单</h3>
+        <div class="m-row"><span>商品</span><span id="modalName">-</span></div>
+        <div class="m-row"><span>单价</span><span id="modalPrice">-</span></div>
+        <div class="m-row"><span>数量</span><span>1</span></div>
+        <div class="m-row" style="font-weight:600"><span>合计</span><span id="modalTotal">-</span></div>
+        <div style="margin-top:14px;margin-bottom:6px;font-size:13px;color:#666">选择支付方式：</div>
+        <div style="display:flex;gap:10px;margin-bottom:14px">
+            <div class="pay-btn selected" id="payWechat" onclick="selectPay('WECHAT')"><span class="pay-icon">💚</span>微信支付</div>
+            <div class="pay-btn" id="payAlipay" onclick="selectPay('ALIPAY')"><span class="pay-icon">💙</span>支付宝</div>
+            <div class="pay-btn" id="payNone" onclick="selectPay('NONE')"><span class="pay-icon">⏳</span>暂不支付</div>
+        </div>
+        <div class="m-actions">
+            <button class="btn-cancel" onclick="closeModal()">取消</button>
+            <button class="btn-confirm" onclick="confirmOrder()">确认下单</button>
+        </div>
+    </div>
+</div>
+
+<script>
+    const API = '', MERCHANT_ID = 2001, POLL = 3000;
+    let userId = null, username = null;
+    let sid = null, mc = 0, orderProductId = null, selectedPay = 'WECHAT';
+
+    // ========== 登录 / 注册 ==========
+    function showRegister() {
+        document.getElementById('loginBox').style.display = 'none';
+        document.getElementById('registerBox').style.display = '';
+        document.getElementById('regErr').textContent = '';
+    }
+    function showLogin() {
+        document.getElementById('registerBox').style.display = 'none';
+        document.getElementById('loginBox').style.display = '';
+        document.getElementById('loginErr').textContent = '';
+    }
+
+    async function doLogin() {
+        const u = document.getElementById('loginUser').value.trim();
+        const p = document.getElementById('loginPwd').value.trim();
+        if (!u || !p) { document.getElementById('loginErr').textContent = '请输入用户名和密码'; return; }
+        try {
+            const r = await fetch(API + '/api/user/login?username=' + encodeURIComponent(u) + '&password=' + encodeURIComponent(p), { method: 'POST' });
+            const d = await r.json();
+            if (d.code === 200 && d.data) { onLoginSuccess(d.data); }
+            else { document.getElementById('loginErr').textContent = d.message || '登录失败'; }
+        } catch (e) { document.getElementById('loginErr').textContent = '网络错误'; }
+    }
+
+    async function doRegister() {
+        const u = document.getElementById('regUser').value.trim();
+        const p = document.getElementById('regPwd').value.trim();
+        const p2 = document.getElementById('regPwd2').value.trim();
+        if (!u || !p) { document.getElementById('regErr').textContent = '请输入用户名和密码'; return; }
+        if (p !== p2) { document.getElementById('regErr').textContent = '两次密码不一致'; return; }
+        try {
+            const r = await fetch(API + '/api/user/register?username=' + encodeURIComponent(u) + '&password=' + encodeURIComponent(p), { method: 'POST' });
+            const d = await r.json();
+            if (d.code === 200 && d.data) { onLoginSuccess(d.data); }
+            else { document.getElementById('regErr').textContent = d.message || '注册失败'; }
+        } catch (e) { document.getElementById('regErr').textContent = '网络错误'; }
+    }
+
+    async function onLoginSuccess(user) {
+        userId = user.id;
+        username = user.username;
+        document.getElementById('loginMask').classList.add('hide');
+        document.getElementById('uidLabel').textContent = username;
+        await initSession();
+    }
+
+    function changeUserId() {}
+
+    // ========== 支付方式 ==========
+    function selectPay(method) {
+        selectedPay = method;
+        document.querySelectorAll('.pay-btn').forEach(b => b.classList.remove('selected'));
+        const idMap = { WECHAT: 'payWechat', ALIPAY: 'payAlipay', NONE: 'payNone' };
+        document.getElementById(idMap[method]).classList.add('selected');
+    }
+
+    function switchTab(pageId, el) {
+        document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+        document.getElementById(pageId).classList.add('active');
+        document.querySelectorAll('.tab-item').forEach(t => t.classList.remove('active'));
+        el.classList.add('active');
+        if (pageId === 'pageShop') loadProducts();
+        if (pageId === 'pageOrders') loadOrders();
+    }
+
+    // ========== 客服 ==========
+    async function initSession() {
+        if (!userId) return;
+        try {
+            const r = await fetch(API + '/api/user/chat/session/get-or-create?userId=' + userId + '&userName=' + encodeURIComponent(username) + '&merchantId=' + MERCHANT_ID, { method: 'POST' });
+            const d = await r.json();
+            if (d.code === 200 && d.data) {
+                sid = d.data.id;
+                const msgs = await loadHistory(sid);
+                mc = msgs.length; renderChat(msgs);
+            }
+        } catch (e) {}
+    }
+
+    async function sendMsg() {
+        const inp = document.getElementById('msgInput'), c = inp.value.trim();
+        if (!c || !sid) return; inp.value = '';
+        bubble('USER', c); mc++;
+        const lid = showLd(); document.getElementById('sendBtn').disabled = true;
+        try {
+            const r = await fetch(API + '/api/user/chat/send', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ sessionId: sid, content: c }) });
+            const d = await r.json(); rmLd(lid);
+            if (d.code === 200) { if (d.data.includes('人工客服接管')) sysMsg(d.data); else { bubble('AI', d.data); mc++; } }
+            else sysMsg('错误: ' + d.message);
+        } catch (e) { rmLd(lid); sysMsg('请求失败'); }
+        document.getElementById('sendBtn').disabled = false;
+    }
+
+    async function loadHistory(id) { try { const r = await fetch(API + '/api/user/chat/history?sessionId=' + id); const d = await r.json(); if (d.code === 200 && d.data) return d.data; } catch (e) {} return []; }
+    function renderChat(msgs) { document.getElementById('chatBox').innerHTML = ''; if (!msgs.length) { sysMsg('发送第一条消息开始对话'); return; } msgs.forEach(m => bubble(m.senderType, m.content, m.intentTag)); }
+    setInterval(async () => { if (!sid) return; const msgs = await loadHistory(sid); if (msgs.length > mc) { mc = msgs.length; renderChat(msgs); } }, POLL);
+
+    function bubble(st, c, it) {
+        const box = document.getElementById('chatBox'), h = box.querySelector('.empty-hint'); if (h) h.remove();
+        const div = document.createElement('div');
+        if (st === 'AI') { div.className = 'msg msg-ai'; let html = '<div class="msg-label">🤖 AI 助手'; if (it) { const m = { LOGISTICS: '📦物流', GUIDE: '🛍️导购', CHITCHAT: '💬闲聊' }; html += '<span class="msg-intent">' + (m[it] || it) + '</span>'; } html += '</div>' + esc(c); div.innerHTML = html; }
+        else if (st === 'USER') { div.className = 'msg msg-right'; div.innerHTML = '<div class="msg-label">我</div>' + esc(c); }
+        else { div.className = 'msg msg-left'; div.innerHTML = '<div class="msg-label">🏪 客服</div>' + esc(c); }
+        box.appendChild(div); box.scrollTop = box.scrollHeight;
+    }
+    function sysMsg(t) { const box = document.getElementById('chatBox'), h = box.querySelector('.empty-hint'); if (h) h.remove(); const div = document.createElement('div'); div.className = 'msg msg-system'; div.textContent = t; box.appendChild(div); box.scrollTop = box.scrollHeight; }
+    let lc = 0;
+    function showLd() { const box = document.getElementById('chatBox'), id = 'ld-' + (++lc), div = document.createElement('div'); div.id = id; div.className = 'msg msg-ai'; div.innerHTML = '<div class="msg-label">🤖 AI 助手</div>思考中<span class="loading"></span>'; box.appendChild(div); box.scrollTop = box.scrollHeight; return id; }
+    function rmLd(id) { const el = document.getElementById(id); if (el) el.remove(); }
+    function esc(t) { const d = document.createElement('div'); d.textContent = t; return d.innerHTML; }
+    function isHuman(s) { return s == 1 || s === 'HUMAN_TAKEOVER'; }
+
+    // ========== 商城 ==========
+    async function loadProducts() {
+        const list = document.getElementById('productList');
+        try {
+            const r = await fetch(API + '/api/product/list');
+            const d = await r.json();
+            list.innerHTML = '';
+            if (d.code === 200 && d.data && d.data.length) {
+                d.data.forEach(p => {
+                    const card = document.createElement('div');
+                    card.className = 'product-card';
+                    card.innerHTML =
+                        '<div class="p-name">' + esc(p.name) + '</div>' +
+                        '<div class="p-cat">' + esc(p.category) + '</div>' +
+                        '<div class="p-desc">' + esc(p.description || '') + '</div>' +
+                        '<div class="p-bottom"><span class="p-price">' + p.price + '</span><span class="p-stock">库存 ' + p.stock + '</span></div>' +
+                        '<button class="p-buy" onclick="openOrder(' + p.id + ',\'' + esc(p.name).replace(/'/g, "\\'") + '\',' + p.price + ')">立即购买</button>';
+                    list.appendChild(card);
+                });
+            } else { list.innerHTML = '<div class="empty-hint">暂无商品</div>'; }
+        } catch (e) { list.innerHTML = '<div class="empty-hint">加载失败</div>'; }
+    }
+
+    function openOrder(id, name, price) {
+        orderProductId = id;
+        selectedPay = 'WECHAT';
+        document.querySelectorAll('.pay-btn').forEach(b => b.classList.remove('selected'));
+        document.getElementById('payWechat').classList.add('selected');
+        document.getElementById('modalName').textContent = name;
+        document.getElementById('modalPrice').textContent = '¥' + price;
+        document.getElementById('modalTotal').textContent = '¥' + price;
+        document.getElementById('orderModal').classList.add('show');
+    }
+    function closeModal() { document.getElementById('orderModal').classList.remove('show'); }
+
+    async function confirmOrder() {
+        closeModal();
+        try {
+            const r = await fetch(API + '/api/order/create', {
+                method: 'POST', headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ userId: userId, userName: username, merchantId: MERCHANT_ID, productId: orderProductId, quantity: 1 })
+            });
+            const d = await r.json();
+            if (d.code === 200) {
+                const orderId = d.data.id;
+                // 选择支付方式
+                await fetch(API + '/api/user/chat/order/select-pay?orderId=' + orderId + '&payMethod=' + selectedPay, { method: 'POST' });
+                // 如果不是"暂不支付"，自动确认支付
+                if (selectedPay !== 'NONE') {
+                    await fetch(API + '/api/user/chat/order/confirm-pay?orderId=' + orderId, { method: 'POST' });
+                    const payLabel = selectedPay === 'WECHAT' ? '微信支付' : '支付宝';
+                    alert('支付成功！' + payLabel + '已完成\n订单号: ' + d.data.orderNo);
+                } else {
+                    alert('下单成功！订单号: ' + d.data.orderNo + '\n您可以稍后在订单页完成支付');
+                }
+                loadProducts();
+                loadOrders();
+            } else { alert('下单失败: ' + d.message); }
+        } catch (e) { alert('请求失败'); }
+    }
+
+    // ========== 订单 ==========
+    async function loadOrders() {
+        if (!userId) return;
+        const list = document.getElementById('orderList');
+        try {
+            const r = await fetch(API + '/api/order/user?userId=' + userId);
+            const d = await r.json();
+            list.innerHTML = '';
+            if (d.code === 200 && d.data && d.data.length) {
+                d.data.forEach(o => {
+                    const statusMap = { PENDING: ['待发货', 's-pending'], SHIPPED: ['已发货', 's-shipped'], DELIVERED: ['已签收', 's-delivered'], REFUNDING: ['退款中', 's-refunding'] };
+                    const [stText, stCls] = statusMap[o.status] || [o.status, ''];
+                    const payMap = { WECHAT: '微信支付', ALIPAY: '支付宝', NONE: '暂不支付' };
+                    const card = document.createElement('div');
+                    card.className = 'order-card';
+                    let payHtml = '';
+                    if (!o.paid && o.payMethod === 'NONE') {
+                        payHtml = '<button style="margin-top:8px;padding:6px 16px;border:none;border-radius:8px;font-size:12px;cursor:pointer;color:#fff;background:#667eea" onclick="payNow(' + o.id + ')">去支付</button>';
+                    }
+                    card.innerHTML =
+                        '<div class="o-head"><span class="o-no">' + o.orderNo + '</span><span class="o-status ' + stCls + '">' + stText + '</span></div>' +
+                        '<div class="o-body"><span class="o-name">' + esc(o.productName) + ' ×' + o.quantity + '</span><span class="o-price">¥' + o.price + '</span></div>' +
+                        '<div class="o-info">' +
+                            '<span class="o-paid ' + (o.paid ? 'paid-yes' : 'paid-no') + '">' + (o.paid ? '已付款' : '未付款') + '</span>' +
+                            (o.payMethod ? ' ' + (payMap[o.payMethod] || o.payMethod) : '') +
+                            (o.trackingNumber ? '　快递: ' + o.shippingCompany + ' ' + o.trackingNumber : '') +
+                        '</div>' + payHtml;
+                    list.appendChild(card);
+                });
+            } else { list.innerHTML = '<div class="empty-hint">暂无订单</div>'; }
+        } catch (e) { list.innerHTML = '<div class="empty-hint">加载失败</div>'; }
+    }
+
+    async function payNow(orderId) {
+        const method = prompt('选择支付方式：\n1 - 微信支付\n2 - 支付宝', '1');
+        if (!method) return;
+        const payMethod = method === '2' ? 'ALIPAY' : 'WECHAT';
+        try {
+            await fetch(API + '/api/user/chat/order/select-pay?orderId=' + orderId + '&payMethod=' + payMethod, { method: 'POST' });
+            await fetch(API + '/api/user/chat/order/confirm-pay?orderId=' + orderId, { method: 'POST' });
+            alert('支付成功！');
+            loadOrders();
+        } catch (e) { alert('支付失败'); }
+    }
+</script>
+</body>
+</html>
